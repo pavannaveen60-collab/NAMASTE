@@ -1,4 +1,6 @@
 from contextlib import asynccontextmanager
+import os
+
 from sqlalchemy import text
 
 from fastapi import FastAPI
@@ -32,9 +34,17 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None,
 )
+default_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+allow_origins = list(dict.fromkeys([*default_origins, *allowed_origins]))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=allow_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],

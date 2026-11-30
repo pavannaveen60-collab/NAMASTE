@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
+from app.database import normalize_database_url
 from app.main import app
 
 
@@ -301,3 +302,15 @@ def test_complaint_lookup_by_tracking_id_and_status(client: TestClient) -> None:
 
 def test_invalid_reminder_ids_do_not_cause_server_errors(client: TestClient) -> None:
     assert client.delete("/api/reminders/999999999999999999999").status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("configured_url", "normalized_url"),
+    [
+        ("postgres://user:pass@host/db", "postgresql+psycopg://user:pass@host/db"),
+        ("postgresql://user:pass@host/db", "postgresql+psycopg://user:pass@host/db"),
+        ("sqlite:///./namaste.db", "sqlite:///./namaste.db"),
+    ],
+)
+def test_database_url_normalization(configured_url: str, normalized_url: str) -> None:
+    assert normalize_database_url(configured_url) == normalized_url
